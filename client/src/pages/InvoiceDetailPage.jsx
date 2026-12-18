@@ -9,7 +9,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { invoicesApi, poApi } from '../api/services';
-import { getErrorMessage } from '../api/client';
+import { API_ORIGIN, getErrorMessage } from '../api/client';
 import { formatCents, formatDate } from '../utils/format';
 import { StatusBadge } from '../components/StatusBadge';
 
@@ -78,7 +78,12 @@ export function InvoiceDetailPage() {
 
   const isFinalized =
     invoice.verificationStatus === 'APPROVED' || invoice.verificationStatus === 'REJECTED';
-  const isPdf = invoice.fileUrl?.toLowerCase().endsWith('.pdf');
+  const fileSrc = invoice.fileUrl
+    ? invoice.fileUrl.startsWith('http')
+      ? invoice.fileUrl
+      : `${API_ORIGIN}${invoice.fileUrl}`
+    : '';
+  const isPdf = fileSrc.toLowerCase().endsWith('.pdf');
 
   return (
     <div className="space-y-6">
@@ -156,14 +161,14 @@ export function InvoiceDetailPage() {
           </div>
 
           {/* Document Preview */}
-          {invoice.fileUrl && (
+          {fileSrc && (
             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Source Document
                 </span>
                 <a
-                  href={invoice.fileUrl}
+                  href={fileSrc}
                   target="_blank"
                   rel="noreferrer"
                   className="text-xs font-semibold text-indigo-600 hover:underline"
@@ -173,13 +178,13 @@ export function InvoiceDetailPage() {
               </div>
               {isPdf ? (
                 <iframe
-                  src={invoice.fileUrl}
+                  src={fileSrc}
                   title="Invoice PDF"
                   className="h-80 w-full rounded border border-slate-200"
                 />
               ) : (
                 <img
-                  src={invoice.fileUrl}
+                  src={fileSrc}
                   alt="Invoice preview"
                   className="max-h-80 w-full rounded border border-slate-200 object-contain"
                 />

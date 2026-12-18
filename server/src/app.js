@@ -14,9 +14,21 @@ import analyticsRoutes from './modules/analytics/analytics.routes.js';
 
 export function createApp() {
   const app = express();
+  const allowedOrigins = env.CLIENT_ORIGIN.split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
 
+  app.set('trust proxy', 1);
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-  app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
+  app.use(
+    cors({
+      origin: (origin, cb) => {
+        if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+        return cb(new Error('Not allowed by CORS'));
+      },
+      credentials: true,
+    })
+  );
   app.use(express.json({ limit: '2mb' }));
   app.use('/uploads', express.static(UPLOADS_DIR));
 
